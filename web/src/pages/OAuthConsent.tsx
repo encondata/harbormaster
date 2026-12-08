@@ -56,7 +56,7 @@ export default function OAuthConsent() {
             <h1 className="hsl-auth-title">Allow <b>{info.data.client.name}</b> to use Harbor Master?</h1>
             <div className="small muted stack-sm">
               <div>It will be able to read and update the projects you can access, with your permissions. Its changes show in history under your name.</div>
-              <div>After you allow it, you'll go back to <b className="mono">{info.data.client.redirect_host}</b>. Only continue if you started this from that app.</div>
+              <div>After you allow it, you'll go back to <b className={info.data.client.redirect_host.includes(' ') ? undefined : 'mono'}>{info.data.client.redirect_host}</b>. Only continue if you started this from that app.</div>
               {info.data.already_connected && <div>This replaces its existing connection.</div>}
               <div>You can disconnect it any time from Account → Claude.</div>
             </div>
