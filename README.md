@@ -44,6 +44,9 @@ made it and how.
 - **Audit log** of every sign-in, failed sign-in, change and admin action, with actor,
   source (web, Claude/MCP, API token, sheet import), token name and client IP.
 - **Live updates**: when Claude (or anyone) changes a card, open boards refresh on their own.
+- **Android app** ([android/](android/README.md)): boards and cards (move, edit, comment), feature
+  requests (vote, comment, submit), the wiki (read), the summary and weekly updates, with live
+  updates. It signs in through the same OAuth server as the Claude connector.
 - **Claude integration**: an MCP server at `/api/mcp` with tools to find, create, edit and
   move cards, comment, update areas, log weekly progress, and read and write the wiki. See [docs/CLAUDE.md](docs/CLAUDE.md).
 
@@ -70,6 +73,7 @@ Code layout:
   API and MCP), `src/mcp.ts` (Claude tools), `migrations/` (SQL, applied automatically).
 - `web/` — React + Vite single-page app.
 - `minio/` — MinIO build.
+- `android/` — the Android app (Kotlin, Jetpack Compose); see [android/README.md](android/README.md).
 - `scripts/smoke-test.sh` — end-to-end check against a running stack.
 - `docs/` — deployment and Claude guides.
 

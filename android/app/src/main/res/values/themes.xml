@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hm_background">#FFF7F9FB</color>
+    <style name="Theme.HarborMaster" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hm_background</item>
+        <item name="android:windowSplashScreenBackground">@color/hm_background</item>
+    </style>
+</resources>
