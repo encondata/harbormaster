@@ -12,6 +12,7 @@ import { newApiToken, randomToken, requireUser, sha256 } from '../auth.js';
 import { config } from '../config.js';
 import { one, q, tx } from '../db.js';
 import { badRequest } from '../errors.js';
+import { allowedRedirect, redirectLabel } from '../oauth-redirect.js';
 import { parse } from '../validate.js';
 
 const ACCESS_TTL_S = 3600;
@@ -26,18 +27,6 @@ const oauthError = (reply: FastifyReply, status: number, error: string, descript
 
 const cors = (reply: FastifyReply) =>
   reply.header('access-control-allow-origin', '*').header('access-control-allow-headers', 'authorization, content-type, mcp-protocol-version').header('access-control-allow-methods', 'GET, POST, OPTIONS');
-
-/** https anywhere, plain http only back to this machine (Claude Code's local callback). */
-function allowedRedirect(u: string) {
-  try {
-    const url = new URL(u);
-    if (url.hash) return false;
-    if (url.protocol === 'https:') return true;
-    return url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-  } catch {
-    return false;
-  }
-}
 
 /** The resource indicator (RFC 8707), when sent, must name this server's MCP endpoint. */
 const resourceOk = (r: unknown) => r === undefined || r === '' || [mcpUrl(), config.publicUrl, `${config.publicUrl}/`].includes(String(r));
@@ -133,7 +122,7 @@ export default async function oauthRoutes(app: FastifyInstance) {
     const b = (req.body ?? {}) as Record<string, unknown>;
     const uris = Array.isArray(b.redirect_uris) ? b.redirect_uris.filter((u): u is string => typeof u === 'string') : [];
     if (!uris.length || uris.length > 10 || uris.some((u) => u.length > 2000 || !allowedRedirect(u))) {
-      return oauthError(reply, 400, 'invalid_redirect_uri', 'redirect_uris must be https URLs (or http on localhost)');
+      return oauthError(reply, 400, 'invalid_redirect_uri', 'redirect_uris must be https URLs (or http on localhost, or the Harbor Master Android app)');
     }
     const method = typeof b.token_endpoint_auth_method === 'string' ? b.token_endpoint_auth_method : 'client_secret_basic';
     if (!['none', 'client_secret_post', 'client_secret_basic'].includes(method)) {
@@ -169,7 +158,7 @@ export default async function oauthRoutes(app: FastifyInstance) {
     const existing = await one<{ n: number }>(
       `select count(*)::int as n from api_tokens where user_id = $1 and oauth_client_id = $2 and revoked_at is null`, [ctx.user.id, client.id]);
     return {
-      client: { name: client.name, uri: client.client_uri, redirect_host: new URL(input.redirect_uri).host },
+      client: { name: client.name, uri: client.client_uri, redirect_host: redirectLabel(input.redirect_uri) },
       already_connected: (existing?.n ?? 0) > 0,
     };
   });
@@ -188,7 +177,7 @@ export default async function oauthRoutes(app: FastifyInstance) {
        values ($1, $2, $3, $4, $5, $6, now() + make_interval(mins => $7))`,
       [sha256(code), client.id, ctx.user.id, body.redirect_uri, body.code_challenge, body.scope ?? '', CODE_TTL_MIN],
     );
-    await audit(ctx, { action: 'oauth.approved', entityType: 'user', entityId: ctx.user.id, summary: `${ctx.user.name} allowed "${client.name}" to connect (returns to ${new URL(body.redirect_uri).host})` });
+    await audit(ctx, { action: 'oauth.approved', entityType: 'user', entityId: ctx.user.id, summary: `${ctx.user.name} allowed "${client.name}" to connect (returns to ${redirectLabel(body.redirect_uri)})` });
     return { redirect: withParams(body.redirect_uri, { code, state: body.state, iss: config.publicUrl }) };
   });
 

@@ -39,7 +39,8 @@ Claude Project or a repository's `CLAUDE.md`, using that project's real boards a
 - Registration `POST /api/oauth/register` (RFC 7591), consent page `/oauth/authorize`, token
   `POST /api/oauth/token` (authorization code with PKCE S256, refresh with rotation), revocation
   `POST /api/oauth/revoke`.
-- Redirect URIs must be https, or http on localhost. The web container proxies
+- Redirect URIs must be https, http on localhost, or the Harbor Master Android app's
+  `com.encondata.harbormaster:/oauth/callback` (`api/src/oauth-redirect.ts`). The web container proxies
   `/.well-known/oauth-*` to the API.
 
 ## Wiki access
