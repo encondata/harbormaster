@@ -39,6 +39,9 @@ Claude Project or a repository's `CLAUDE.md`, using that project's real boards a
 - Registration `POST /api/oauth/register` (RFC 7591), consent page `/oauth/authorize`, token
   `POST /api/oauth/token` (authorization code with PKCE S256, refresh with rotation), revocation
   `POST /api/oauth/revoke`.
+- Return addresses must be https, http on localhost, or the Android app's
+  `com.encondata.harbormaster:/oauth/callback` (`api/src/oauth-redirect.ts`). The app signs in
+  through this same server; see [android/README.md](../android/README.md).
 - Redirect URIs must be https, or http on localhost. The web container proxies
   `/.well-known/oauth-*` to the API.
 
